@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this validation data, please cite it as below."
+title: "Fire TV Stick as a USB ADB Automation Node: A Non-Root Validation on AFTSSS / sheldonp"
+type: dataset
+authors:
+  - family-names: Smith
+    given-names: Jacob Chandlar
+repository-code: "https://github.com/Jacobcdsmith/firetv-scrappy-node"
+date-released: 2026-12-20
+keywords:
+  - fire-tv
+  - fire-os
+  - adb
+  - uiautomator
+  - hardware-validation
+  - automation
+abstract: >-
+  Real-device validation of an Amazon Fire TV Stick 3rd Gen (AFTSSS /
+  sheldonp, Fire OS build PS7702.4965N) as a USB-connected, non-root ADB
+  automation endpoint: input injection, screenshot capture, UI hierarchy
+  extraction, launcher resolution, and APK installation, with measured
+  host-to-device latencies and raw evidence.
