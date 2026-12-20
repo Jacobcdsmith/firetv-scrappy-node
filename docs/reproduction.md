@@ -113,7 +113,7 @@ The default run checks identity, captures a screenshot, dumps and parses UI XML,
 .\scripts\Invoke-FireTvValidation.ps1 -Serial "YOUR_DEVICE_SERIAL" -RunInputTests
 ~~~
 
-Artifacts are written to <code>.\artifacts\</code>. The script does not reboot, enable Wi-Fi, change system settings, install/remove packages, or attempt root.
+Artifacts are written to `.\artifacts`. The script redacts the device serial in its console summary and `validation-summary.json` (a truncated SHA-256 fingerprint is recorded instead), removes its temporary UI dump file from the device when it finishes, and does not reboot, enable Wi-Fi, change system settings, install/remove packages, or attempt root. With `-RunInputTests`, it also times the input tap so the reference tap latency has a script path.
 
 ## 9. Reference latency
 
