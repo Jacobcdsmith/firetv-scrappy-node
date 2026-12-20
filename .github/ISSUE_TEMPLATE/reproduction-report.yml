@@ -1,0 +1,68 @@
+name: Reproduction report
+description: Report a validation run on another device or host
+title: "[reproduction] "
+labels: ["reproduction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for rerunning this. Redact your device serial, MAC addresses,
+        SSIDs, and account details everywhere, including attached artifacts.
+  - type: input
+    id: device
+    attributes:
+      label: Device model and codename
+      placeholder: "AFTSSS / sheldonp"
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Build display ID and incremental build
+      placeholder: "PS7702.4965N / 0033455039876"
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version / API level
+      placeholder: "9 / API 28"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host OS and ADB version
+      placeholder: "Windows 11, adb 35.0.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Transport
+      options:
+        - USB ADB
+        - Other (describe below)
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Exact commands run
+      description: Paste the commands, with the serial replaced by YOUR_DEVICE_SERIAL.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Raw output
+      description: Paste raw output or attach validation-summary.json after checking it for identifiers.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What you observed vs what you hypothesize
+      description: Keep observation and interpretation in separate paragraphs.
+    validations:
+      required: true
