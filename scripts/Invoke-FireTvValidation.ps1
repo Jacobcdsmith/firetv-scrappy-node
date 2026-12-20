@@ -49,7 +49,10 @@ New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 $OutputDirectory = (Resolve-Path $OutputDirectory).Path
 
 Write-Host "== Fire TV ADB validation ==" -ForegroundColor Cyan
-Write-Host "Serial: $Serial"
+$serialHash = [System.BitConverter]::ToString(
+    [System.Security.Cryptography.SHA256]::Create().ComputeHash(
+        [System.Text.Encoding]::UTF8.GetBytes($Serial))).Replace("-", "").Substring(0, 12).ToLower()
+Write-Host "Serial: [redacted, sha256:$serialHash]"
 Write-Host "Output: $OutputDirectory"
 
 $state = Invoke-Adb @("-s", $Serial, "get-state")
@@ -63,7 +66,7 @@ $android = Invoke-Adb @("-s", $Serial, "shell", "getprop", "ro.build.version.rel
 $identity = Invoke-Adb @("-s", $Serial, "shell", "id")
 
 [pscustomobject]@{
-    Serial = $Serial
+    SerialSha256Prefix = $serialHash
     State = $state.Trim()
     Model = $model.Trim()
     Build = $build.Trim()
@@ -102,9 +105,14 @@ if ($RunInputTests) {
     )
     foreach ($inputCommand in $inputCommands) {
         $null = Invoke-Adb (@("-s", $Serial) + $inputCommand)
-        Write-Host ("Accepted: adb -s {0} {1}" -f $Serial, ($inputCommand -join " ")) -ForegroundColor Green
+        Write-Host ("Accepted: adb shell {0}" -f ($inputCommand[1..($inputCommand.Count-1)] -join " ")) -ForegroundColor Green
     }
     Write-Warning "Exit code 0 confirms command acceptance, not the resulting UI state. Inspect a fresh screenshot."
+
+    $tapMeasurement = Measure-Operation "input tap" {
+        $null = Invoke-Adb @("-s", $Serial, "shell", "input", "tap", "400", "300")
+    }
+    $tapMeasurement | Format-Table -AutoSize
 }
 
 $measurements = @()
@@ -122,9 +130,11 @@ $measurements += Measure-Operation "uiautomator dump + pull" {
 $measurements | Format-Table -AutoSize
 $measurements | Export-Csv -NoTypeInformation -Encoding UTF8 (Join-Path $OutputDirectory "latency-results.csv")
 
+$null = Invoke-Adb @("-s", $Serial, "shell", "rm", "-f", $remoteXml)
+
 $summary = [pscustomobject]@{
     CapturedAt = (Get-Date).ToString("o")
-    Serial = $Serial
+    SerialSha256Prefix = $serialHash
     Model = $model.Trim()
     Build = $build.Trim()
     Android = $android.Trim()
@@ -137,4 +147,4 @@ $summary = [pscustomobject]@{
 }
 $summary | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $OutputDirectory "validation-summary.json")
 
-Write-Host "Validation complete. No reboot, settings changes, Wi-Fi changes, package changes, or root actions were performed." -ForegroundColor Cyan
+Write-Host "Validation complete. Temporary device file removed. No reboot, settings changes, Wi-Fi changes, package changes, or root actions were performed." -ForegroundColor Cyan
